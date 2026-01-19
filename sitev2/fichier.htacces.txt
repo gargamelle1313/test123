@@ -1,0 +1,56 @@
+# Activation des fonctionnalités PHP
+php_flag display_errors on
+php_flag log_errors on
+php_value error_reporting E_ALL
+php_value max_execution_time 30
+php_value memory_limit 128M
+php_value upload_max_filesize 10M
+php_value post_max_size 10M
+
+# Activer les connexions sortantes
+php_flag allow_url_fopen on
+
+# Compression GZIP
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>
+
+# Headers de sécurité
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Cache control
+<FilesMatch "\.(css|js|jpg|jpeg|png|gif|ico|svg)$">
+    Header set Cache-Control "max-age=31536000, public"
+</FilesMatch>
+
+# Protection des fichiers sensibles
+<FilesMatch "\.(log|txt|sql|ini|htaccess)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Redirections
+RewriteEngine On
+
+# Forcer HTTPS (si disponible)
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !^localhost
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# Pages d'erreur personnalisées
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html
+
+# Empêcher l'accès aux dossiers
+Options -Indexes
+
+# Protection contre les injections
+RewriteCond %{QUERY_STRING} (\<|%3C).*script.*(\>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} GLOBALS(=|\[|\%[0-9A-Z]{0,2}) [OR]
+RewriteCond %{QUERY_STRING} _REQUEST(=|\[|\%[0-9A-Z]{0,2})
+RewriteRule ^(.*)$ index.php [F,L]
